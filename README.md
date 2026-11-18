@@ -144,9 +144,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Stores data in MongoDB** - I did not complete this part of the deliverable.
-- [ ] **Stores credentials in MongoDB** - I did not complete this part of the deliverable.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits) - Simon DB is deployed to simon.ziegencs260.click with my own `dbConfig.json`, the home page has a "View the code on GitHub" link, and I committed my work in small steps.
+- [x] **Stores data in MongoDB** - The service now saves everything in a MongoDB Atlas database named `petvitals` instead of in memory, so data stays when the server restarts. All the database code is in `service/database.js`, which connects with the official `mongodb` driver. Pets are stored in the `pet` collection and weight/meal/calorie log entries in the `entry` collection. Each document has an `owner` field, and `GET /api/pets` and `GET /api/entries` only query that user's documents, so each user only sees their own pets. Before saving a log entry, the service checks in the database that the pet belongs to the logged-in user. The service pings the database when it starts and exits with an error if it can't connect.
+- [x] **Stores credentials in MongoDB** - Users are stored in the `user` collection with their username, a bcrypt-hashed password (never the plain password), and their current auth token. Creating an account inserts a user, and the service checks the collection first so the same username can't be used twice. Logging in checks the hash with `bcrypt.compare`, then saves a new token to the user's document. The `verifyAuth` middleware looks up the auth cookie's token in the database to decide if a request is allowed. Logging out removes the token from the database. My MongoDB credentials are in `service/dbConfig.json`, which is in `.gitignore` so it is never pushed to GitHub. The deploy script copies it to the server.
 
 ## 🚀 WebSocket deliverable
 
