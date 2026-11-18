@@ -6,6 +6,9 @@ export function Login({ userName, onLogin, onLogout }) {
   const [name, setName] = React.useState(userName);
   const [password, setPassword] = React.useState('');
   const [error, setError] = React.useState('');
+  // 'login' for existing users, 'create' for new accounts
+  const [mode, setMode] = React.useState('login');
+  const creating = mode === 'create';
   const navigate = useNavigate();
 
   // The service checks the password and sets an auth cookie
@@ -20,7 +23,8 @@ export function Login({ userName, onLogin, onLogout }) {
     }
   }
 
-  async function createUser() {
+  async function createUser(e) {
+    e.preventDefault();
     try {
       await createAccount(name, password);
       onLogin(name);
@@ -61,8 +65,8 @@ export function Login({ userName, onLogin, onLogout }) {
               </div>
             </section>
           ) : (
-            <form className="pv-card" onSubmit={loginUser}>
-              <h2 className="h4 mb-3">Login</h2>
+            <form className="pv-card" onSubmit={creating ? createUser : loginUser}>
+              <h2 className="h4 mb-3">{creating ? 'Create your account' : 'Login'}</h2>
               <div className="mb-3">
                 <label htmlFor="username" className="form-label">Username</label>
                 <input
@@ -80,18 +84,21 @@ export function Login({ userName, onLogin, onLogout }) {
                   type="password"
                   id="password"
                   className="form-control"
-                  placeholder="password"
+                  placeholder={creating ? 'choose a password' : 'password'}
                   value={password}
                   onChange={(e) => { setPassword(e.target.value); setError(''); }}
                 />
               </div>
               {error && <p className="text-danger">{error}</p>}
-              <div className="d-flex gap-2">
-                <button type="submit" className="btn btn-pv flex-fill" disabled={!name || !password}>Login</button>
-                <button type="button" className="btn btn-outline-secondary flex-fill" disabled={!name || !password} onClick={createUser}>
-                  Create account
+              <button type="submit" className="btn btn-pv w-100" disabled={!name || !password}>
+                {creating ? 'Create account' : 'Login'}
+              </button>
+              <p className="text-center mt-3 mb-0">
+                {creating ? 'Already have an account? ' : "Don't have an account? "}
+                <button type="button" className="btn btn-link p-0 align-baseline" onClick={() => { setMode(creating ? 'login' : 'create'); setError(''); }}>
+                  {creating ? 'Log in' : 'Create one'}
                 </button>
-              </div>
+              </p>
             </form>
           )}
         </div>
