@@ -2,15 +2,12 @@ const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const express = require('express');
 const uuid = require('uuid');
+const DB = require('./database.js');
 const app = express();
 
 const authCookieName = 'token';
 
-// Users, pets, and log entries are saved in memory for now.
-// They will move to MongoDB in the DB deliverable.
-let users = [];
-let pets = [];
-let entries = [];
+// Users, pets, and log entries are stored in MongoDB (see database.js).
 
 // The service port. In production the frontend is served by this service on the same port.
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
@@ -35,7 +32,7 @@ apiRouter.post('/auth/create', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     res.status(400).send({ msg: 'Username and password are required' });
-  } else if (findUser('email', email)) {
+  } else if (await findUser('email', email)) {
     res.status(409).send({ msg: 'That username is already taken' });
   } else {
     const user = await createUser(email, password);
@@ -46,9 +43,10 @@ apiRouter.post('/auth/create', async (req, res) => {
 
 // Login an existing user
 apiRouter.post('/auth/login', async (req, res) => {
-  const user = findUser('email', req.body.email);
+  const user = await findUser('email', req.body.email);
   if (user && (await bcrypt.compare(req.body.password, user.password))) {
     user.token = uuid.v4();
+    await DB.updateUserToken(user.email, user.token);
     setAuthCookie(res, user.token);
     res.send({ email: user.email });
     return;
@@ -57,18 +55,18 @@ apiRouter.post('/auth/login', async (req, res) => {
 });
 
 // Logout a user
-apiRouter.delete('/auth/logout', (req, res) => {
-  const user = findUser('token', req.cookies[authCookieName]);
+apiRouter.delete('/auth/logout', async (req, res) => {
+  const user = await findUser('token', req.cookies[authCookieName]);
   if (user) {
-    delete user.token;
+    await DB.clearUserToken(user.email);
   }
   res.clearCookie(authCookieName);
   res.status(204).end();
 });
 
 // Middleware that only lets logged in users through
-function verifyAuth(req, res, next) {
-  const user = findUser('token', req.cookies[authCookieName]);
+async function verifyAuth(req, res, next) {
+  const user = await findUser('token', req.cookies[authCookieName]);
   if (user) {
     req.user = user;
     next();
@@ -79,37 +77,35 @@ function verifyAuth(req, res, next) {
 
 // ----- Pet endpoints (restricted) -----
 
-apiRouter.get('/pets', verifyAuth, (req, res) => {
-  res.send(pets.filter((pet) => pet.owner === req.user.email));
+apiRouter.get('/pets', verifyAuth, async (req, res) => {
+  res.send(await DB.getPets(req.user.email));
 });
 
-apiRouter.post('/pets', verifyAuth, (req, res) => {
+apiRouter.post('/pets', verifyAuth, async (req, res) => {
   const { name, species, breed, birthday, weight } = req.body;
   if (!name) {
     res.status(400).send({ msg: 'Pet name is required' });
     return;
   }
   const pet = { id: uuid.v4(), owner: req.user.email, name, species, breed, birthday, weight };
-  pets.push(pet);
-  res.send(pet);
+  res.send(await DB.addPet(pet));
 });
 
 // ----- Log entry endpoints (restricted) -----
 
-apiRouter.get('/entries', verifyAuth, (req, res) => {
-  res.send(entries.filter((entry) => entry.owner === req.user.email));
+apiRouter.get('/entries', verifyAuth, async (req, res) => {
+  res.send(await DB.getEntries(req.user.email));
 });
 
-apiRouter.post('/entries', verifyAuth, (req, res) => {
+apiRouter.post('/entries', verifyAuth, async (req, res) => {
   const { petId, date, weight, meal, calories } = req.body;
-  const pet = pets.find((p) => p.id === petId && p.owner === req.user.email);
+  const pet = await DB.getPet(req.user.email, petId);
   if (!pet) {
     res.status(404).send({ msg: 'Pet not found' });
     return;
   }
   const entry = { id: uuid.v4(), owner: req.user.email, petId, date, weight, meal, calories };
-  entries.push(entry);
-  res.send(entry);
+  res.send(await DB.addEntry(entry));
 });
 
 // ----- Breed info from a third-party API (restricted) -----
@@ -181,13 +177,16 @@ async function createUser(email, password) {
     password: passwordHash,
     token: uuid.v4(),
   };
-  users.push(user);
+  await DB.addUser(user);
   return user;
 }
 
-function findUser(field, value) {
+async function findUser(field, value) {
   if (!value) return null;
-  return users.find((u) => u[field] === value);
+  if (field === 'token') {
+    return DB.getUserByToken(value);
+  }
+  return DB.getUser(value);
 }
 
 function setAuthCookie(res, authToken) {
