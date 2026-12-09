@@ -12,6 +12,7 @@ class LiveSocket {
     this.listeners = new Set();
     this.socket = null;
     this.connected = false;
+    this.online = 0;
     this.wanted = false;
     this.retryTimer = null;
   }
@@ -51,6 +52,7 @@ class LiveSocket {
   }
 
   emit(message) {
+    if (message.type === 'online') this.online = message.count;
     this.listeners.forEach((listener) => listener(message));
   }
 
