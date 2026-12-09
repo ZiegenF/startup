@@ -20,6 +20,8 @@ export function Dashboard({ userName, onLogout }) {
   const [newPet, setNewPet] = React.useState(emptyPet);
 
   const [activity, setActivity] = React.useState([]);
+  const [connected, setConnected] = React.useState(false);
+  const [onlineCount, setOnlineCount] = React.useState(0);
 
   const pet = pets.find((p) => p.id === petId);
 
@@ -59,20 +61,41 @@ export function Dashboard({ userName, onLogout }) {
     };
   }, [pet?.id, pet?.breed]);
 
-  // Mock WebSocket: other users' activity shows up every few seconds
+  // Live Activity comes from other users over a WebSocket
   React.useEffect(() => {
-    const animals = ['🐕 dog', '🐈 cat', '🐇 rabbit', '🐦 bird'];
-    const actions = ['a weight entry', 'a meal', 'their calories'];
-    const names = ['Sam', 'Ana', 'Jordan', 'Lee', 'Kai'];
+    let socket;
+    let retryTimer;
+    let closedByUs = false;
 
-    const interval = setInterval(() => {
-      const who = names[Math.floor(Math.random() * names.length)];
-      const what = actions[Math.floor(Math.random() * actions.length)];
-      const animal = animals[Math.floor(Math.random() * animals.length)];
-      addActivity(`${who} just logged ${what} for their ${animal}`);
-    }, 5000);
+    function connect() {
+      const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
+      socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
 
-    return () => clearInterval(interval);
+      socket.onopen = () => setConnected(true);
+
+      socket.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === 'activity') {
+          addActivity(msg.message);
+        } else if (msg.type === 'online') {
+          setOnlineCount(msg.count);
+        }
+      };
+
+      // If the connection drops, try again in a few seconds
+      socket.onclose = () => {
+        setConnected(false);
+        if (!closedByUs) retryTimer = setTimeout(connect, 3000);
+      };
+    }
+
+    connect();
+
+    return () => {
+      closedByUs = true;
+      clearTimeout(retryTimer);
+      socket.close();
+    };
   }, []);
 
   function addActivity(message) {
@@ -192,8 +215,13 @@ export function Dashboard({ userName, onLogout }) {
         {/* Right column: live updates from other users */}
         <section id="live-activity" className="pv-card">
           <h2 className="h4">Live Activity</h2>
+          <p className="small text-muted mb-2">
+            {connected
+              ? `🟢 Connected · ${onlineCount} pet owner${onlineCount === 1 ? '' : 's'} online`
+              : '🔴 Disconnected, reconnecting...'}
+          </p>
           <ul className="list-unstyled mb-0">
-            {activity.length === 0 && <li>Waiting for activity...</li>}
+            {activity.length === 0 && <li>Waiting for activity from other pet owners...</li>}
             {activity.map((item) => (
               <li key={item.id}>{item.message}</li>
             ))}
