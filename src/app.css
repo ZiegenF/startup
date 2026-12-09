@@ -19,8 +19,27 @@ body {
   flex-direction: column; /* keeps footer at the bottom */
 }
 
+/* React mounts in #root, so it has to be the flex column that pushes the footer down */
+#root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 main {
   flex: 1;
+  animation: page-fade 0.35s ease-out;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 h1,
@@ -36,8 +55,12 @@ img {
 
 /* ----- Header and nav (flexbox) ----- */
 header {
-  background-color: var(--pv-teal);
+  background: linear-gradient(90deg, var(--pv-teal-dark), var(--pv-teal));
   color: white;
+  box-shadow: 0 2px 12px rgba(13, 102, 89, 0.25);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
 }
 
 .header-inner {
@@ -46,12 +69,26 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  padding: 1rem 0;
+  padding: 0.75rem 0;
+}
+
+.logo-link {
+  color: white;
+  text-decoration: none;
 }
 
 .logo {
-  margin: 0;
-  font-size: 1.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.logo-mark {
+  width: 2.1rem;
+  height: 2.1rem;
 }
 
 .site-nav {
@@ -89,6 +126,7 @@ header {
 .pv-card h2,
 .pv-card h3 {
   color: var(--pv-teal);
+  font-weight: 800;
 }
 
 /* ----- Buttons ----- */
@@ -104,6 +142,14 @@ header {
   color: white;
 }
 
+/* Bootstrap clears the background on disabled buttons. Keep it green, just faded. */
+.btn-pv:disabled,
+.btn-pv.disabled {
+  background-color: var(--pv-orange);
+  color: white;
+  opacity: 0.5;
+}
+
 .user-badge {
   display: inline-block;
   background-color: white;
@@ -113,16 +159,6 @@ header {
 }
 
 /* ----- Hero on the home page ----- */
-.hero {
-  text-align: center;
-  padding: 2.5rem 1rem 1rem;
-}
-
-.hero h2 {
-  font-size: 2.2rem;
-  color: var(--pv-teal);
-}
-
 .github-callout {
   font-weight: 700;
   color: var(--pv-orange);
@@ -224,8 +260,8 @@ footer {
   background-color: var(--pv-teal-dark);
   color: white;
   text-align: center;
-  padding: 1rem;
-  margin-top: 2rem;
+  padding: 1.25rem 1rem;
+  margin-top: 3rem;
 }
 
 footer a {
@@ -248,14 +284,6 @@ footer a {
     justify-content: center;
   }
 
-  .hero h2 {
-    font-size: 1.6rem;
-  }
-  #root {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
 }
 /* ===== Owner + vet features ===== */
 
@@ -373,5 +401,209 @@ footer a {
 @media (max-width: 768px) {
   .stat-row {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ===== Landing page ===== */
+
+.landing-hero {
+  background:
+    linear-gradient(180deg, transparent 65%, var(--pv-cream) 100%),
+    radial-gradient(circle at 85% 15%, rgba(60, 192, 138, 0.22), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(19, 137, 122, 0.14), transparent 40%),
+    linear-gradient(180deg, #d9eef9 0%, var(--pv-cream) 100%);
+  padding: 4.5rem 0 4rem;
+}
+
+.eyebrow {
+  display: inline-block;
+  background-color: rgba(19, 137, 122, 0.1);
+  color: var(--pv-teal);
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  margin-bottom: 1.1rem;
+}
+
+.landing-title {
+  font-size: clamp(2.1rem, 4.5vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--pv-text);
+  margin-bottom: 1.1rem;
+}
+
+.landing-title span {
+  color: var(--pv-teal);
+}
+
+.landing-lead {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: #4a6474;
+  max-width: 34rem;
+}
+
+.hero-points {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+
+.hero-points li {
+  position: relative;
+  padding-left: 2rem;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+.hero-points li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background-color: var(--pv-orange);
+  color: white;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  padding: 2rem;
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 50px rgba(19, 70, 90, 0.15);
+}
+
+.auth-card h2 {
+  font-weight: 800;
+}
+
+.auth-card .form-control,
+.auth-card .form-select {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.6rem;
+}
+
+.auth-card .btn-pv {
+  padding: 0.7rem;
+  border-radius: 0.6rem;
+  font-size: 1.05rem;
+}
+
+.landing-features {
+  margin-top: -1.5rem;
+}
+
+.feature-card {
+  background-color: white;
+  border-radius: 1.25rem;
+  padding: 1.75rem;
+  height: 100%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(19, 70, 90, 0.12);
+}
+
+.feature-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background-color: #e0f5ef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+  font-size: 1.2rem;
+  color: var(--pv-teal);
+}
+
+.feature-card p {
+  color: #4a6474;
+  margin-bottom: 0;
+}
+
+.landing-preview {
+  text-align: center;
+  margin-top: 4.5rem;
+}
+
+.landing-preview h3 {
+  font-size: 1.9rem;
+  letter-spacing: -0.01em;
+}
+
+.landing-preview > p {
+  color: #4a6474;
+  margin-bottom: 2rem;
+}
+
+/* The screenshot sits in a simple browser window frame */
+.browser-frame {
+  max-width: 1000px;
+  margin: 0 auto;
+  border-radius: 1rem;
+  overflow: hidden;
+  background-color: white;
+  box-shadow: 0 30px 60px rgba(19, 70, 90, 0.2);
+}
+
+.browser-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.7rem 1rem;
+  background-color: #f1f4f6;
+  border-bottom: 1px solid #e3e8eb;
+}
+
+.browser-bar span {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background-color: #d3dade;
+}
+
+.browser-frame img {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 991px) {
+  .landing-hero {
+    padding: 2.5rem 0 3rem;
+  }
+
+  .landing-features {
+    margin-top: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .logo {
+    font-size: 1.35rem;
+  }
+
+  .logo-mark {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .auth-card {
+    padding: 1.5rem;
   }
 }
