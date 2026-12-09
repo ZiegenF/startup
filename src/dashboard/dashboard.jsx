@@ -1,10 +1,12 @@
 import React from 'react';
 import Modal from 'react-bootstrap/Modal';
-import { loadPets, addPet, loadEntries, addEntry, fetchBreedInfo, breedNames } from '../petData';
+import { loadPets, addPet, loadEntries, addEntry, fetchBreedInfo, breedNames, loadCatalog } from '../petData';
+import { live } from '../liveSocket';
+import { UserBadge } from '../userBadge';
 
-const emptyPet = { name: '', species: 'Dog', breed: '', birthday: '', weight: '' };
+const emptyPet = { name: '', species: 'Dog', breed: '', birthday: '', weight: '', clinicId: '' };
 
-export function Dashboard({ userName, onLogout }) {
+export function Dashboard({ user, onLogout }) {
   const [pets, setPets] = React.useState([]);
   const [entries, setEntries] = React.useState([]);
   const [petId, setPetId] = React.useState('');
@@ -20,8 +22,9 @@ export function Dashboard({ userName, onLogout }) {
   const [newPet, setNewPet] = React.useState(emptyPet);
 
   const [activity, setActivity] = React.useState([]);
-  const [connected, setConnected] = React.useState(false);
-  const [onlineCount, setOnlineCount] = React.useState(0);
+  const [connected, setConnected] = React.useState(live.connected);
+  const [onlineCount, setOnlineCount] = React.useState(live.online);
+  const [clinics, setClinics] = React.useState([]);
 
   const pet = pets.find((p) => p.id === petId);
 
@@ -61,41 +64,17 @@ export function Dashboard({ userName, onLogout }) {
     };
   }, [pet?.id, pet?.breed]);
 
-  // Live Activity comes from other users over a WebSocket
+  // Live Activity comes from other users over the app's WebSocket (see liveSocket.js)
   React.useEffect(() => {
-    let socket;
-    let retryTimer;
-    let closedByUs = false;
+    return live.subscribe((msg) => {
+      if (msg.type === 'activity') addActivity(msg.message);
+      else if (msg.type === 'online') setOnlineCount(msg.count);
+      else if (msg.type === 'status') setConnected(msg.connected);
+    });
+  }, []);
 
-    function connect() {
-      const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
-      socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
-
-      socket.onopen = () => setConnected(true);
-
-      socket.onmessage = (event) => {
-        const msg = JSON.parse(event.data);
-        if (msg.type === 'activity') {
-          addActivity(msg.message);
-        } else if (msg.type === 'online') {
-          setOnlineCount(msg.count);
-        }
-      };
-
-      // If the connection drops, try again in a few seconds
-      socket.onclose = () => {
-        setConnected(false);
-        if (!closedByUs) retryTimer = setTimeout(connect, 3000);
-      };
-    }
-
-    connect();
-
-    return () => {
-      closedByUs = true;
-      clearTimeout(retryTimer);
-      socket.close();
-    };
+  React.useEffect(() => {
+    loadCatalog().then((c) => setClinics(c.clinics)).catch(() => {});
   }, []);
 
   function addActivity(message) {
@@ -150,7 +129,7 @@ export function Dashboard({ userName, onLogout }) {
 
   return (
     <main className="container py-4">
-      <p className="user-badge">Logged in as: <strong>{userName}</strong></p>
+      <UserBadge user={user} />
       {error && <p className="text-danger">{error}</p>}
 
       <div className="dashboard-grid mt-3">
@@ -217,7 +196,7 @@ export function Dashboard({ userName, onLogout }) {
           <h2 className="h4">Live Activity</h2>
           <p className="small text-muted mb-2">
             {connected
-              ? `🟢 Connected · ${onlineCount} pet owner${onlineCount === 1 ? '' : 's'} online`
+              ? `🟢 Connected · ${onlineCount} PetVitals user${onlineCount === 1 ? '' : 's'} online`
               : '🔴 Disconnected, reconnecting...'}
           </p>
           <ul className="list-unstyled mb-0">
@@ -263,6 +242,16 @@ export function Dashboard({ userName, onLogout }) {
               <datalist id="breedList">
                 {breedNames.map((b) => <option key={b} value={b}></option>)}
               </datalist>
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="petClinic" className="form-label">Vet clinic (optional)</label>
+              <select id="petClinic" className="form-select" value={newPet.clinicId}
+                onChange={(e) => updateNewPet('clinicId', e.target.value)}>
+                <option value="">No clinic yet</option>
+                {clinics.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.city})</option>)}
+              </select>
+              <div className="form-text">The clinic can see this pet's logs and book visits.</div>
             </div>
 
             <div className="row g-3">

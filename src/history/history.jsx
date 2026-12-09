@@ -1,7 +1,8 @@
 import React from 'react';
 import { loadPets, loadEntries } from '../petData';
+import { UserBadge } from '../userBadge';
 
-export function History({ userName, onLogout }) {
+export function History({ user, onLogout }) {
   const [pets, setPets] = React.useState([]);
   const [entries, setEntries] = React.useState([]);
   const [petId, setPetId] = React.useState('');
@@ -25,7 +26,7 @@ export function History({ userName, onLogout }) {
 
   return (
     <main className="container py-4">
-      <p className="user-badge">Logged in as: <strong>{userName}</strong></p>
+      <UserBadge user={user} />
 
       <section className="pv-card mt-3">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
