@@ -257,3 +257,121 @@ footer a {
     flex-direction: column;
   }
 }
+/* ===== Owner + vet features ===== */
+
+/* Pet owner / Veterinarian switch on the create account form */
+.role-toggle {
+  display: flex;
+  background-color: #eef6f4;
+  border-radius: 999px;
+  padding: 0.25rem;
+}
+
+.role-toggle button {
+  flex: 1;
+  border: none;
+  background: none;
+  border-radius: 999px;
+  padding: 0.45rem 0.5rem;
+  font-weight: 700;
+  color: var(--pv-text);
+}
+
+.role-toggle button.active {
+  background-color: var(--pv-teal);
+  color: white;
+}
+
+/* Number tiles at the top of the clinic dashboard */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.stat-tile {
+  background-color: white;
+  border-radius: 1rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  padding: 1rem 1.25rem;
+  font-weight: 700;
+}
+
+.stat-tile span {
+  display: block;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--pv-teal);
+  line-height: 1.1;
+}
+
+/* One visit in a list */
+.visit-row {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #eee;
+}
+
+.visit-row:last-child {
+  border-bottom: none;
+}
+
+.rx-row {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed #ddd;
+}
+
+/* Visit status pills */
+.status-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  align-self: flex-start; /* don't stretch to the row's height */
+}
+
+.status-requested {
+  background-color: #fff3cd;
+  color: #7a5b00;
+}
+
+.status-scheduled {
+  background-color: #dbeafe;
+  color: #1e4f9c;
+}
+
+.status-completed {
+  background-color: #d8f3e6;
+  color: #11683f;
+}
+
+.status-cancelled {
+  background-color: #eee;
+  color: #666;
+}
+
+/* Live notification pop-ups */
+.pv-toast {
+  border-left: 6px solid var(--pv-orange);
+}
+
+/* Briefly highlights a card when live data arrives */
+.flash {
+  animation: flash 2s ease-out;
+}
+
+@keyframes flash {
+  from {
+    box-shadow: 0 0 0 4px var(--pv-orange);
+  }
+  to {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+}
+
+@media (max-width: 768px) {
+  .stat-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
