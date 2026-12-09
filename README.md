@@ -173,3 +173,6 @@ After the WebSocket deliverable (tagged `websocket-deliverable`), I merged in th
   - When an owner logs weight or meals, the clinic's feed and the patient chart update live.
   - The anonymized Live Activity feed on the dashboard still works.
 - Visits are stored in a new `visit` collection, with vaccinations and prescriptions saved inside each visit document. Clinics, vaccines, and medications are sample data in `service/catalog.js`.
+
+### Mobile
+PetVitals is built for phones as well as desktops. On screens under 768px, logged in users get an app-style tab bar at the bottom instead of the top menu, tables turn into stacked rows with labels, the weight chart redraws at the screen's real width, and pop-up forms open full screen. I checked every page at 375px (phone) and 768px (tablet) to make sure nothing is wider than the screen.
