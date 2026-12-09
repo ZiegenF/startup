@@ -9,6 +9,7 @@ const db = client.db('petvitals');
 const userCollection = db.collection('user');
 const petCollection = db.collection('pet');
 const entryCollection = db.collection('entry');
+const visitCollection = db.collection('visit');
 
 // Leave out Mongo's _id field when sending documents to the frontend
 const hideId = { projection: { _id: 0 } };
@@ -46,6 +47,10 @@ async function clearUserToken(email) {
   await userCollection.updateOne({ email: email }, { $unset: { token: '' } });
 }
 
+function getUsers(emails) {
+  return userCollection.find({ email: { $in: emails } }, { projection: { _id: 0, email: 1, name: 1 } }).toArray();
+}
+
 // ----- Pets -----
 
 function getPets(owner) {
@@ -62,6 +67,21 @@ async function addPet(pet) {
   return pet;
 }
 
+// Any pet by id, no matter who owns it (the caller checks permissions)
+function getPetById(id) {
+  return petCollection.findOne({ id: id }, hideId);
+}
+
+async function setPetClinic(owner, id, clinicId) {
+  await petCollection.updateOne({ owner: owner, id: id }, { $set: { clinicId: clinicId } });
+  return getPet(owner, id);
+}
+
+// Pets whose owners picked this clinic
+function getClinicPets(clinicId) {
+  return petCollection.find({ clinicId: clinicId }, hideId).toArray();
+}
+
 // ----- Log entries -----
 
 function getEntries(owner) {
@@ -73,15 +93,53 @@ async function addEntry(entry) {
   return entry;
 }
 
+function getPetEntries(petId) {
+  return entryCollection.find({ petId: petId }, hideId).toArray();
+}
+
+// ----- Vet visits (vaccinations and prescriptions are stored inside the visit) -----
+
+function getOwnerVisits(owner) {
+  return visitCollection.find({ owner: owner }, hideId).sort({ scheduledAt: 1 }).toArray();
+}
+
+function getClinicVisits(clinicId) {
+  return visitCollection.find({ clinicId: clinicId }, hideId).sort({ scheduledAt: 1 }).toArray();
+}
+
+function getVisit(id) {
+  return visitCollection.findOne({ id: id }, hideId);
+}
+
+async function addVisit(visit) {
+  await visitCollection.insertOne({ ...visit });
+  return visit;
+}
+
+async function updateVisit(id, changes) {
+  await visitCollection.updateOne({ id: id }, { $set: changes });
+  return getVisit(id);
+}
+
 module.exports = {
   getUser,
   getUserByToken,
   addUser,
   updateUserToken,
   clearUserToken,
+  getUsers,
   getPets,
   getPet,
   addPet,
+  getPetById,
+  setPetClinic,
+  getClinicPets,
   getEntries,
   addEntry,
+  getPetEntries,
+  getOwnerVisits,
+  getClinicVisits,
+  getVisit,
+  addVisit,
+  updateVisit,
 };
