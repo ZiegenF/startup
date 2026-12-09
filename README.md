@@ -158,3 +158,18 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Data sent over WebSocket connection** - When someone saves a log entry (`POST /api/entries`) or adds a pet (`POST /api/pets`), the service sends an anonymized JSON message to every other logged-in user, like `{"type":"activity","message":"Someone just logged a weight and a meal for their 🐕 dog"}`. It never sends usernames or pet names. It also sends an `online` message with how many pet owners are connected whenever someone joins or leaves.
 - [x] **WebSocket data displayed** - The Live Activity card on the dashboard shows the newest 6 activity messages as they arrive, plus a status line like "🟢 Connected · 2 pet owners online" (or "🔴 Disconnected, reconnecting..."). Your own entries show up as "You logged an entry for Bella". Open the dashboard in two browsers with different accounts to watch it work.
 - [x] **Application is fully functional** - Everything from the earlier deliverables still works: login, logout, and registration with bcrypt; pets and entries saved in MongoDB; breed info from Dog API; history and the weight chart. The fake `setInterval` activity is gone, and Live Activity now comes from the WebSocket.
+
+## 🐾 Demo Day: owners + vets (combined with my IS 302 project)
+
+After the WebSocket deliverable (tagged `websocket-deliverable`), I merged in the owner/veterinarian features from my IS 302 database project, rebuilt on this app's Express + MongoDB service and WebSocket. Live at [https://petvitals.ziegencs260.click](https://petvitals.ziegencs260.click) (startup.ziegencs260.click still works).
+
+- **Two kinds of accounts** - When you create an account you pick *Pet owner* or *Veterinarian*. Vets also pick the clinic they work at. The service checks your role on every endpoint (owners can't record visits, vets only see their own clinic's patients).
+- **Owners: Vet Care page** - Pick a clinic for each pet, request an appointment, and see upcoming visits, visit history (weight, temperature, diagnosis, notes), vaccinations with due dates (current, due soon, overdue), and current prescriptions.
+- **Vets: Clinic dashboard** - Appointment requests to confirm (or move to a new time) or decline, the schedule, vaccines coming due across all patients, and a live feed. **Record Visit** saves the exam, vaccines given (the next due date comes from each vaccine's booster interval), and prescriptions.
+- **Vets: Patients** - Every pet whose owner chose the clinic, with a chart showing the owner's home logs, visits, vaccines, and prescriptions. Vets can also book a visit.
+- **More WebSocket** - The server now sends messages to one user or to a clinic's vets, not just to everyone:
+  - An owner's appointment request pops up on the clinic dashboard immediately.
+  - When a vet confirms or completes a visit, the owner gets a notification and their Vet Care page updates.
+  - When an owner logs weight or meals, the clinic's feed and the patient chart update live.
+  - The anonymized Live Activity feed on the dashboard still works.
+- Visits are stored in a new `visit` collection, with vaccinations and prescriptions saved inside each visit document. Clinics, vaccines, and medications are sample data in `service/catalog.js`.
