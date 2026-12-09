@@ -282,13 +282,14 @@ apiRouter.put('/visits/:id', verifyAuth, async (req, res) => {
 // Builds the fields saved when a vet completes a visit
 function completeVisit(body, vet) {
   const today = new Date();
-  const givenOn = today.toISOString().slice(0, 10);
+  // Dates are in Utah time (the server itself runs on UTC)
+  const givenOn = today.toLocaleDateString('en-CA', { timeZone: 'America/Denver' });
   const vaccinations = (body.vaccines || [])
     .map((name) => catalog.vaccines.find((v) => v.name === name))
     .filter(Boolean)
     .map((v) => {
-      const due = new Date(today);
-      due.setMonth(due.getMonth() + v.boosterMonths);
+      const due = new Date(givenOn + 'T12:00:00Z');
+      due.setUTCMonth(due.getUTCMonth() + v.boosterMonths);
       return { name: v.name, givenOn, nextDue: due.toISOString().slice(0, 10) };
     });
   const prescriptions = (body.prescriptions || [])
