@@ -22,7 +22,8 @@ export function Dashboard({ user, onLogout }) {
   const [newPet, setNewPet] = React.useState(emptyPet);
 
   const [activity, setActivity] = React.useState([]);
-  const [connected, setConnected] = React.useState(live.connected);
+  // 'connecting' at first, then true/false once the WebSocket opens or drops
+  const [connected, setConnected] = React.useState(live.connected || 'connecting');
   const [onlineCount, setOnlineCount] = React.useState(live.online);
   const [clinics, setClinics] = React.useState([]);
 
@@ -195,9 +196,11 @@ export function Dashboard({ user, onLogout }) {
         <section id="live-activity" className="pv-card">
           <h2 className="h4">Live Activity</h2>
           <p className="small text-muted mb-2">
-            {connected
-              ? `🟢 Connected · ${onlineCount} PetVitals user${onlineCount === 1 ? '' : 's'} online`
-              : '🔴 Disconnected, reconnecting...'}
+            {connected === 'connecting'
+              ? '⚪ Connecting…'
+              : connected
+                ? `🟢 Connected · ${onlineCount} PetVitals user${onlineCount === 1 ? '' : 's'} online`
+                : '🔴 Disconnected, reconnecting…'}
           </p>
           <ul className="list-unstyled mb-0">
             {activity.length === 0 && <li>Waiting for activity from other pet owners...</li>}
