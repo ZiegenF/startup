@@ -16,6 +16,7 @@ import { About } from './about/about';
 import { getMe, logoutAccount } from './petData';
 import { live } from './liveSocket';
 import { Logo } from './logo';
+import { TabBar } from './tabBar';
 
 export default function App() {
   // The logged in user: { email, name, role: 'owner' | 'vet', clinic }
@@ -53,6 +54,11 @@ export default function App() {
     });
   }, []);
 
+  // Leave room at the bottom of the page for the phone tab bar
+  React.useEffect(() => {
+    document.body.classList.toggle('has-tab-bar', !!user);
+  }, [user]);
+
   function logout() {
     logoutAccount().catch(() => {});
     setUser(null);
@@ -68,7 +74,7 @@ export default function App() {
           <h1 className="m-0">
             <NavLink to="/" className="logo-link" aria-label="PetVitals home"><Logo /></NavLink>
           </h1>
-          <nav className="site-nav">
+          <nav className={`site-nav ${user ? 'hide-on-phone' : ''}`}>
             <NavLink to="/" end>Home</NavLink>
             {isOwner && <NavLink to="/dashboard">Dashboard</NavLink>}
             {isOwner && <NavLink to="/history">History</NavLink>}
@@ -97,7 +103,7 @@ export default function App() {
         </Routes>
       )}
 
-      <ToastContainer position="bottom-end" className="p-3 position-fixed" style={{ zIndex: 1040 }}>
+      <ToastContainer position="bottom-end" className="p-3 position-fixed pv-toasts" style={{ zIndex: 1040 }}>
         {toasts.map((t) => (
           <Toast key={t.id} onClose={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))} className="pv-toast">
             <Toast.Header>
@@ -108,6 +114,8 @@ export default function App() {
           </Toast>
         ))}
       </ToastContainer>
+
+      {user && <TabBar role={user.role} />}
 
       <footer>
         <p className="mb-1">Ziegen Farley · clinics and vets are sample data</p>
