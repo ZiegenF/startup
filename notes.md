@@ -43,3 +43,14 @@ Interesting things I have learned about React
 - Use `$set` to update just one field (like the token) and `$unset` to remove it on logout.
 - Ping the DB on startup (`db.command({ ping: 1 })`) so a bad password or an Atlas IP allowlist problem shows up right away instead of on the first request.
 - Atlas blocks unknown IPs. Add your home IP and the EC2 server's IP under Network Access.
+
+## Startup WebSocket
+
+- `npm install ws` in `service/`. `new WebSocketServer({ server: httpService })` uses the same port as Express, so `app.listen` has to be saved in a variable and passed to `peerProxy`.
+- In development, Vite needs a second proxy entry for `/ws` with `ws: true`, or the browser can't reach the WebSocket on port 4000.
+- The frontend picks `ws://` or `wss://` based on `window.location.protocol`. In production Caddy already handles HTTPS, so it's `wss://startup.ziegencs260.click/ws`.
+- The browser sends cookies with the WebSocket upgrade request, so the server can read the auth token from `req.headers.cookie` and close the socket (code 1008) if the user isn't logged in.
+- The server pushes messages when the REST endpoints save something (POST /api/entries, POST /api/pets), not when the client sends them, so people can't post fake activity.
+- Skip the user who caused the event, since their own dashboard already shows "You logged...".
+- Ping/pong every 10 seconds drops dead connections. The client reconnects 3 seconds after a close.
+- Close the socket in the `useEffect` cleanup so leaving the dashboard doesn't leave connections open.
