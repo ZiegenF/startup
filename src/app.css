@@ -233,7 +233,8 @@ header {
 }
 
 .weight-chart text {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 700;
   fill: var(--pv-text);
 }
 
@@ -247,12 +248,15 @@ header {
 
 .about-row img {
   flex: 1 1 280px;
+  min-width: 0; /* lets the photo shrink below its natural size on phones */
+  width: 100%;
   max-width: 400px;
   border-radius: 1rem;
 }
 
 .about-text {
   flex: 1 1 300px;
+  min-width: 0;
 }
 
 /* ----- Footer ----- */
@@ -605,5 +609,151 @@ footer a {
 
   .auth-card {
     padding: 1.5rem;
+  }
+}
+
+/* ===== Phones and small screens ===== */
+
+/* Vaccine name on the left, status on the right. The status drops to its own line when space runs out. */
+.vac-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+
+.vac-row > :last-child {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* App-style tab bar at the bottom of the screen (phones only, logged in) */
+.tab-bar {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  /* The top menu moves to the tab bar, so the header is just the logo and doesn't stay pinned */
+  .hide-on-phone {
+    display: none !important;
+  }
+
+  header {
+    position: static;
+  }
+
+  .header-inner {
+    padding: 0.6rem 0;
+  }
+
+  .tab-bar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1030;
+    background-color: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid #dfe8ee;
+    box-shadow: 0 -4px 16px rgba(19, 70, 90, 0.08);
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+  }
+
+  .tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem 0;
+    border-radius: 0.75rem;
+    color: #6b7f8c;
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .tab svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tab.active {
+    color: var(--pv-teal);
+    background-color: #e0f5ef;
+  }
+
+  /* Keep the footer and pop-ups above the tab bar */
+  body.has-tab-bar footer {
+    padding-bottom: 5.5rem;
+  }
+
+  body.has-tab-bar .pv-toasts {
+    bottom: 4.5rem !important;
+  }
+
+  .pv-card {
+    padding: 1.15rem;
+  }
+
+  /* Tables turn into stacked rows: the first cell is the heading, the rest are labeled */
+  .table-stack thead {
+    display: none;
+  }
+
+  .table-stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.15rem;
+    padding: 0.7rem 0.25rem;
+    border-bottom: 1px solid #e8eef2;
+  }
+
+  .table-stack td {
+    display: block;
+    border: 0;
+    padding: 0 !important;
+    background: none !important;
+  }
+
+  .table-stack td:first-child {
+    flex-basis: 100%;
+    font-weight: 800;
+  }
+
+  .table-stack td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: #6b7f8c;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .table-stack td.stack-action {
+    flex-basis: 100%;
+    text-align: left !important;
+    margin-top: 0.4rem;
+  }
+
+  .table-stack tbody tr:nth-child(even) {
+    background-color: #f4faf8;
+  }
+}
+
+/* iPhones zoom in when you tap an input with text smaller than 16px */
+@media (max-width: 575.98px) {
+  .form-control-sm,
+  .form-select-sm {
+    font-size: 16px;
   }
 }
