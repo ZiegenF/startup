@@ -20,8 +20,13 @@ async function callService(url, method = 'GET', body) {
 
 // ----- Auth -----
 
-export function createAccount(email, password) {
-  return callService('/api/auth/create', 'POST', { email, password });
+// profile = { role: 'owner' | 'vet', name, clinicId }
+export function createAccount(email, password, profile = {}) {
+  return callService('/api/auth/create', 'POST', { email, password, ...profile });
+}
+
+export function getMe() {
+  return callService('/api/auth/me');
 }
 
 export function loginAccount(email, password) {
@@ -48,6 +53,61 @@ export function loadEntries() {
 
 export function addEntry(entry) {
   return callService('/api/entries', 'POST', entry);
+}
+
+export function setPetClinic(petId, clinicId) {
+  return callService(`/api/pets/${petId}/clinic`, 'PUT', { clinicId });
+}
+
+// ----- Clinics, vaccines, and medications (loaded once) -----
+
+let catalogPromise = null;
+export function loadCatalog() {
+  if (!catalogPromise) {
+    catalogPromise = callService('/api/catalog').catch((err) => {
+      catalogPromise = null;
+      throw err;
+    });
+  }
+  return catalogPromise;
+}
+
+// ----- Vet visits -----
+
+export function loadVisits() {
+  return callService('/api/visits');
+}
+
+// { petId, scheduledAt, type, reason }
+export function requestVisit(visit) {
+  return callService('/api/visits', 'POST', visit);
+}
+
+// action: 'confirm' | 'cancel' | 'complete' (complete also sends the exam details)
+export function updateVisit(id, changes) {
+  return callService(`/api/visits/${id}`, 'PUT', changes);
+}
+
+// ----- Clinic (vets) -----
+
+export function loadPatients() {
+  return callService('/api/clinic/patients');
+}
+
+export function loadPatient(petId) {
+  return callService(`/api/clinic/patients/${petId}`);
+}
+
+// ----- Formatting -----
+
+export function fmtDateTime(iso) {
+  return new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+export function fmtDate(isoDate) {
+  if (!isoDate) return '—';
+  const d = new Date(isoDate.length === 10 ? isoDate + 'T12:00:00' : isoDate);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 // ----- Breed info (the service gets this from dogapi.dog) -----
