@@ -152,9 +152,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits) - The home page has a "View the code on GitHub" link, and I committed my work in small steps.
+- [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` uses the `ws` package to create a `WebSocketServer` on the same HTTP server (and port) as Express. When a socket connects, the server reads the auth cookie from the upgrade request and looks the token up in MongoDB. If you aren't logged in, the socket is closed. The server pings every client every 10 seconds and drops any that stop answering.
+- [x] **Frontend makes WebSocket connection** - When the dashboard loads, it opens a WebSocket to `/ws` (`wss://` in production, `ws://` locally). In development, `vite.config.js` proxies `/ws` to the service on port 4000. If the connection drops, it tries again after 3 seconds, and it closes the socket when you leave the dashboard.
+- [x] **Data sent over WebSocket connection** - When someone saves a log entry (`POST /api/entries`) or adds a pet (`POST /api/pets`), the service sends an anonymized JSON message to every other logged-in user, like `{"type":"activity","message":"Someone just logged a weight and a meal for their 🐕 dog"}`. It never sends usernames or pet names. It also sends an `online` message with how many pet owners are connected whenever someone joins or leaves.
+- [x] **WebSocket data displayed** - The Live Activity card on the dashboard shows the newest 6 activity messages as they arrive, plus a status line like "🟢 Connected · 2 pet owners online" (or "🔴 Disconnected, reconnecting..."). Your own entries show up as "You logged an entry for Bella". Open the dashboard in two browsers with different accounts to watch it work.
+- [x] **Application is fully functional** - Everything from the earlier deliverables still works: login, logout, and registration with bcrypt; pets and entries saved in MongoDB; breed info from Dog API; history and the weight chart. The fake `setInterval` activity is gone, and Live Activity now comes from the WebSocket.
