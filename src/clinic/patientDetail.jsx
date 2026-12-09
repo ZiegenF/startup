@@ -86,7 +86,7 @@ export function PatientDetail({ user, onLogout }) {
               <p className="mb-0">The owner hasn't logged anything yet.</p>
             ) : (
               <div className="table-responsive">
-                <table className="table table-sm mb-0">
+                <table className="table table-sm mb-0 table-stack">
                   <thead>
                     <tr><th>Date</th><th>Weight</th><th>Meal</th><th>Calories</th></tr>
                   </thead>
@@ -94,9 +94,9 @@ export function PatientDetail({ user, onLogout }) {
                     {recent.map((e) => (
                       <tr key={e.id}>
                         <td>{e.date}</td>
-                        <td>{e.weight ? `${e.weight} lbs` : '—'}</td>
-                        <td>{e.meal || '—'}</td>
-                        <td>{e.calories || '—'}</td>
+                        <td data-label="Weight">{e.weight ? `${e.weight} lbs` : '—'}</td>
+                        <td data-label="Meal">{e.meal || '—'}</td>
+                        <td data-label="Calories">{e.calories || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -160,7 +160,7 @@ export function PatientDetail({ user, onLogout }) {
               {vaccinations.map((vac) => {
                 const status = vaccineStatus(vac.nextDue);
                 return (
-                  <li key={vac.name} className="d-flex justify-content-between gap-2 py-1">
+                  <li key={vac.name} className="vac-row">
                     <span>💉 {vac.name}</span>
                     <span className={`small ${status.className}`}>{status.label} · {fmtDate(vac.nextDue)}</span>
                   </li>

@@ -46,7 +46,7 @@ export function Patients({ user, onLogout }) {
         )}
         {shown.length > 0 && (
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table align-middle mb-0 table-stack">
               <thead>
                 <tr>
                   <th>Pet</th>
@@ -60,10 +60,10 @@ export function Patients({ user, onLogout }) {
                 {shown.map((p) => (
                   <tr key={p.id}>
                     <td><strong>{p.name}</strong></td>
-                    <td>{p.species}</td>
-                    <td>{p.breed || '—'}</td>
-                    <td>{p.ownerName}</td>
-                    <td className="text-end"><Link className="btn btn-sm btn-pv" to={`/patients/${p.id}`}>Open chart</Link></td>
+                    <td data-label="Species">{p.species}</td>
+                    <td data-label="Breed">{p.breed || '—'}</td>
+                    <td data-label="Owner">{p.ownerName}</td>
+                    <td className="text-end stack-action"><Link className="btn btn-sm btn-pv" to={`/patients/${p.id}`}>Open chart</Link></td>
                   </tr>
                 ))}
               </tbody>
