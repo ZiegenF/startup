@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const express = require('express');
 const uuid = require('uuid');
 const DB = require('./database.js');
+const { peerProxy, broadcast } = require('./peerProxy.js');
 const app = express();
 
 const authCookieName = 'token';
@@ -89,6 +90,7 @@ apiRouter.post('/pets', verifyAuth, async (req, res) => {
   }
   const pet = { id: uuid.v4(), owner: req.user.email, name, species, breed, birthday, weight };
   res.send(await DB.addPet(pet));
+  broadcast({ type: 'activity', message: `Someone just added a new ${describeSpecies(species)}` }, req.user.email);
 });
 
 // ----- Log entry endpoints (restricted) -----
@@ -106,7 +108,25 @@ apiRouter.post('/entries', verifyAuth, async (req, res) => {
   }
   const entry = { id: uuid.v4(), owner: req.user.email, petId, date, weight, meal, calories };
   res.send(await DB.addEntry(entry));
+  broadcast({ type: 'activity', message: `Someone just logged ${describeEntry(entry)} for their ${describeSpecies(pet.species)}` }, req.user.email);
 });
+
+// ----- Anonymized activity messages for the WebSocket feed -----
+
+function describeSpecies(species) {
+  const emoji = { Dog: '🐕', Cat: '🐈', Rabbit: '🐇', Bird: '🐦', Reptile: '🦎' }[species];
+  return emoji ? `${emoji} ${species.toLowerCase()}` : 'pet';
+}
+
+function describeEntry(entry) {
+  const parts = [];
+  if (entry.weight) parts.push('a weight');
+  if (entry.meal) parts.push('a meal');
+  if (entry.calories) parts.push('calories');
+  if (parts.length === 0) return 'an entry';
+  if (parts.length === 1) return parts[0];
+  return parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1];
+}
 
 // ----- Breed info from a third-party API (restricted) -----
 
@@ -198,6 +218,9 @@ function setAuthCookie(res, authToken) {
   });
 }
 
-app.listen(port, () => {
+const httpService = app.listen(port, () => {
   console.log(`Listening on port ${port}`);
 });
+
+// WebSocket server for the Live Activity feed shares the same port
+peerProxy(httpService, authCookieName);
