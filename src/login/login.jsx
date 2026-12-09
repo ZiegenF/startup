@@ -56,22 +56,30 @@ export function Login({ user, home, onLogin, onLogout }) {
   const canSubmit = email && password && (!isVet || (name && clinicId));
 
   return (
-    <main className="container">
-      <section className="hero">
-        <h2>Your pet's health, shared with your vet</h2>
-        <p className="lead">
-          Track your dog or cat's weight, meals, and calories at home. Your vet sees the same logs, books visits, and
-          records vaccines and prescriptions, and everything updates live.
-        </p>
-        <p>
-          <a className="github-callout" href="https://github.com/ZiegenF/startup">View the code on GitHub →</a>
-        </p>
-      </section>
+    <main className="landing page-fade">
+      <section className="landing-hero">
+        <div className="container">
+          <div className="row align-items-center g-4 g-lg-5">
+            <div className="col-lg-6">
+              <span className="eyebrow">For pet owners &amp; veterinarians</span>
+              <h2 className="landing-title">
+                Your pet's health, <span>shared with your vet.</span>
+              </h2>
+              <p className="landing-lead">
+                Log weight, meals, and calories at home. Your clinic sees the same records, books visits, and tracks
+                vaccines and prescriptions, and everyone gets updates the moment something changes.
+              </p>
+              <ul className="hero-points">
+                <li>Daily logs and weight trends for every pet</li>
+                <li>Appointments, vaccine reminders, and prescriptions</li>
+                <li>Live updates between home and the clinic</li>
+              </ul>
+              <a className="github-callout" href="https://github.com/ZiegenF/startup">View the code on GitHub →</a>
+            </div>
 
-      <div className="row justify-content-center">
-        <div className="col-12 col-md-8 col-lg-5">
+            <div className="col-lg-5 offset-lg-1">
           {user ? (
-            <section className="pv-card text-center">
+            <section className="pv-card auth-card text-center">
               <h2 className="h4 mb-3">Welcome back, {user.role === 'vet' ? `Dr. ${user.name}` : user.name}!</h2>
               <div className="d-flex gap-2">
                 <button type="button" className="btn btn-pv flex-fill" onClick={() => navigate(home)}>
@@ -83,8 +91,9 @@ export function Login({ user, home, onLogin, onLogout }) {
               </div>
             </section>
           ) : (
-            <form className="pv-card" onSubmit={creating ? createUser : loginUser}>
-              <h2 className="h4 mb-3">{creating ? 'Create your account' : 'Login'}</h2>
+            <form className="pv-card auth-card" onSubmit={creating ? createUser : loginUser}>
+              <h2 className="h4 mb-1">{creating ? 'Create your account' : 'Welcome back'}</h2>
+              <p className="text-muted small mb-3">{creating ? 'Free for pet owners and clinics.' : 'Sign in to PetVitals.'}</p>
 
               {creating && (
                 <div className="role-toggle mb-3" role="group" aria-label="Account type">
@@ -143,7 +152,7 @@ export function Login({ user, home, onLogin, onLogout }) {
               </div>
               {error && <p className="text-danger">{error}</p>}
               <button type="submit" className="btn btn-pv w-100" disabled={!canSubmit}>
-                {creating ? 'Create account' : 'Login'}
+                {creating ? 'Create account' : 'Sign in'}
               </button>
               <p className="text-center mt-3 mb-0">
                 {creating ? 'Already have an account? ' : "Don't have an account? "}
@@ -153,8 +162,46 @@ export function Login({ user, home, onLogin, onLogout }) {
               </p>
             </form>
           )}
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section className="container landing-features">
+        <div className="row g-4">
+          <div className="col-md-4">
+            <div className="feature-card">
+              <div className="feature-icon">🏠</div>
+              <h3>For pet owners</h3>
+              <p>Track every pet in one place, see weight trends, and request appointments without a phone call.</p>
+            </div>
+          </div>
+          <div className="col-md-4">
+            <div className="feature-card">
+              <div className="feature-icon">🩺</div>
+              <h3>For veterinarians</h3>
+              <p>A clinic dashboard with requests, the day's schedule, vaccines coming due, and each patient's home logs.</p>
+            </div>
+          </div>
+          <div className="col-md-4">
+            <div className="feature-card">
+              <div className="feature-icon">⚡</div>
+              <h3>Always in sync</h3>
+              <p>Confirmations, visit results, and new logs show up instantly over WebSocket, with no refreshing.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container landing-preview">
+        <h3>The clinic dashboard</h3>
+        <p>Requests, the schedule, and vaccines due, all updating live as owners log in from home.</p>
+        <div className="browser-frame">
+          <div className="browser-bar"><span></span><span></span><span></span></div>
+          <img src="/images/preview-clinic.jpg" alt="PetVitals clinic dashboard showing appointment requests, the schedule, and vaccines due"
+            width="1710" height="1035" loading="lazy" />
+        </div>
+      </section>
     </main>
   );
 }
