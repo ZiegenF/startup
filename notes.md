@@ -54,3 +54,12 @@ Interesting things I have learned about React
 - Skip the user who caused the event, since their own dashboard already shows "You logged...".
 - Ping/pong every 10 seconds drops dead connections. The client reconnects 3 seconds after a close.
 - Close the socket in the `useEffect` cleanup so leaving the dashboard doesn't leave connections open.
+
+## Demo Day: owner + vet features
+
+- One shared WebSocket (`src/liveSocket.js`) for the whole app. Pages call `live.subscribe(fn)` in a `useEffect` and return the unsubscribe function as the cleanup.
+- The server tags each socket with the user's email, role, and clinic when it connects, so it can send to one user (`sendToUser`) or to one clinic's vets (`sendToClinic`).
+- Send small "something changed" messages (`visits-changed`) and let the page reload from the REST endpoint, instead of sending whole records over the socket.
+- Mongo lets a visit hold its vaccinations and prescriptions as arrays, where IS 302's Postgres version needed separate tables.
+- `GET /api/auth/me` lets the app restore the login after a refresh, since the cookie is httpOnly and JavaScript can't read it.
+- The EC2 server runs on UTC, so dates like "vaccine given on" use `toLocaleDateString('en-CA', { timeZone: 'America/Denver' })`.
