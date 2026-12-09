@@ -41,7 +41,7 @@ export function History({ user, onLogout }) {
         </div>
 
         <div className="table-responsive">
-          <table className="table align-middle mb-0">
+          <table className="table align-middle mb-0 table-stack">
             <thead>
               <tr>
                 <th>Date</th>
@@ -59,9 +59,9 @@ export function History({ user, onLogout }) {
               {petEntries.map((entry) => (
                 <tr key={entry.id}>
                   <td>{entry.date}</td>
-                  <td>{entry.weight || '—'}</td>
-                  <td>{entry.meal || '—'}</td>
-                  <td>{entry.calories || '—'}</td>
+                  <td data-label="Weight">{entry.weight ? `${entry.weight} lbs` : '—'}</td>
+                  <td data-label="Meal">{entry.meal || '—'}</td>
+                  <td data-label="Calories">{entry.calories || '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -81,29 +81,60 @@ export function History({ user, onLogout }) {
   );
 }
 
+// Draws at the real size of its box (measured with ResizeObserver) so the labels stay readable on phones
 function WeightChart({ weights }) {
-  const width = 600;
-  const height = 180;
-  const pad = 20;
+  const boxRef = React.useRef(null);
+  const [width, setWidth] = React.useState(600);
+
+  React.useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(240, Math.round(entry.contentRect.width))));
+    observer.observe(boxRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const height = width < 500 ? 190 : 220;
+  const padX = 24;
+  const padTop = 28;
+  const padBottom = 18;
   const min = Math.min(...weights);
   const max = Math.max(...weights);
   const range = max - min || 1;
 
   const points = weights.map((w, i) => {
-    const x = pad + (i / (weights.length - 1)) * (width - pad * 2);
-    const y = height - pad - ((w - min) / range) * (height - pad * 2);
+    const x = padX + (i / (weights.length - 1)) * (width - padX * 2);
+    const y = height - padBottom - ((w - min) / range) * (height - padTop - padBottom);
     return { x, y, w };
   });
 
+  // Label every point if there's room. Otherwise just the first, last, highest, and lowest,
+  // skipping any label that would overlap the next one (working back from the newest weight).
+  const roomy = (width - padX * 2) / (weights.length - 1) >= 34;
+  const candidates = roomy
+    ? points.map((_, i) => i)
+    : [...new Set([0, weights.indexOf(max), weights.lastIndexOf(min), weights.length - 1])].sort((a, b) => a - b);
+  const labeled = new Set();
+  let nextX = Infinity;
+  for (const i of [...candidates].reverse()) {
+    if (nextX - points[i].x >= 30) {
+      labeled.add(i);
+      nextX = points[i].x;
+    }
+  }
+
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} className="weight-chart">
-      <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} />
-      {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={p.x} cy={p.y} r="4" />
-          <text x={p.x} y={p.y - 8} textAnchor="middle">{p.w}</text>
-        </g>
-      ))}
-    </svg>
+    <div ref={boxRef}>
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="weight-chart" role="img"
+        aria-label={`Weight trend from ${weights[0]} to ${weights[weights.length - 1]} lbs`}>
+        <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} />
+        {points.map((p, i) => (
+          <g key={i}>
+            <circle cx={p.x} cy={p.y} r="4.5" />
+            {labeled.has(i) && (
+              <text x={p.x} y={p.y - 10} textAnchor="middle">{p.w}</text>
+            )}
+          </g>
+        ))}
+      </svg>
+    </div>
   );
 }
