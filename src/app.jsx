@@ -15,6 +15,7 @@ import { PatientDetail } from './clinic/patientDetail';
 import { About } from './about/about';
 import { getMe, logoutAccount } from './petData';
 import { live } from './liveSocket';
+import { Logo } from './logo';
 
 export default function App() {
   // The logged in user: { email, name, role: 'owner' | 'vet', clinic }
@@ -64,7 +65,9 @@ export default function App() {
     <BrowserRouter>
       <header>
         <div className="container header-inner">
-          <h1 className="logo">PetVitals 🐾</h1>
+          <h1 className="m-0">
+            <NavLink to="/" className="logo-link" aria-label="PetVitals home"><Logo /></NavLink>
+          </h1>
           <nav className="site-nav">
             <NavLink to="/" end>Home</NavLink>
             {isOwner && <NavLink to="/dashboard">Dashboard</NavLink>}
@@ -78,7 +81,8 @@ export default function App() {
       </header>
 
       {checking ? (
-        <main className="container py-5 text-center">Loading…</main>
+        // Blank while we check the login (usually a split second) so the page doesn't flash
+        <main aria-busy="true"></main>
       ) : (
         <Routes>
           <Route path="/" element={<Login user={user} home={home} onLogin={setUser} onLogout={logout} />} />
