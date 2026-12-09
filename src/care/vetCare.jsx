@@ -181,7 +181,7 @@ export function VetCare({ user, onLogout }) {
                 {vaccinations.map((vac) => {
                   const status = vaccineStatus(vac.nextDue);
                   return (
-                    <li key={vac.name} className="d-flex justify-content-between gap-2 py-1">
+                    <li key={vac.name} className="vac-row">
                       <span>💉 {vac.name}</span>
                       <span className={`small ${status.className}`}>{status.label} · due {fmtDate(vac.nextDue)}</span>
                     </li>

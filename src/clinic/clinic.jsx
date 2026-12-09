@@ -126,7 +126,7 @@ export function Clinic({ user, onLogout }) {
             {dueVaccines.length === 0 && <p className="mb-0">Every patient is up to date.</p>}
             <ul className="list-unstyled mb-0">
               {dueVaccines.map((vac) => (
-                <li key={vac.pet.id + vac.name} className="d-flex justify-content-between gap-2 py-1">
+                <li key={vac.pet.id + vac.name} className="vac-row">
                   <span><Link to={`/patients/${vac.pet.id}`}>{vac.pet.name}</Link> · {vac.name}</span>
                   <span className={`small ${vac.status.className}`}>{vac.status.label}</span>
                 </li>

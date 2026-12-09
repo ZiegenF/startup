@@ -48,7 +48,7 @@ export function VisitForm({ visit, catalog, onClose, onSaved }) {
   }
 
   return (
-    <Modal show onHide={onClose} centered size="lg">
+    <Modal show onHide={onClose} centered size="lg" fullscreen="sm-down">
       <form onSubmit={save}>
         <Modal.Header closeButton>
           <Modal.Title as="h2" className="h5">

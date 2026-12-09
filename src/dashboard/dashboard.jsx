@@ -212,7 +212,7 @@ export function Dashboard({ user, onLogout }) {
       </div>
 
       {/* Add a Pet pop-up */}
-      <Modal show={showAddPet} onHide={() => setShowAddPet(false)} centered>
+      <Modal show={showAddPet} onHide={() => setShowAddPet(false)} centered fullscreen="sm-down">
         <form onSubmit={savePet}>
           <Modal.Header closeButton>
             <Modal.Title as="h2" className="h5">Add a New Pet</Modal.Title>
